@@ -47,9 +47,9 @@ const NOTES_BY_LEMMA_TAG: Record<string, string> = {
   'maA|NEG':
     'مَا (mā) = "not" — most commonly negates a past-tense verb (e.g., مَا كَانَ = "was not"). Context separates it from مَا ("what").',
   'lam|NEG':
-    'لَمْ (lam) = "did not" — followed by a present-tense verb form, but gives it a **past** negative meaning (e.g., لَمْ يَلِدْ = "He did not beget").',
+    'لَمْ (lam) = "did not" — followed by a present-tense verb form, but gives it a past negative meaning (e.g., لَمْ يَلِدْ = "He did not beget").',
   'lan|NEG':
-    'لَنْ (lan) = "will never / will not" — strong negation of a **future** action.',
+    'لَنْ (lan) = "will never / will not" — strong negation of a future action.',
   '<in|NEG':
     'إِنْ (in) = "not" — a rarer negative use of إِنْ, often paired with إِلَّا ("except") to mean "only / nothing but".',
 
@@ -90,15 +90,15 @@ const NOTES_BY_LEMMA_TAG: Record<string, string> = {
   'man|COND':
     'مَن (man) = "whoever" (starts a conditional sentence: "whoever does X, then Y").',
   '<i*aA|T':
-    'إِذَا (idhā) = "when / whenever" — usually refers to a **future** or expected event (e.g., on the Day of Judgment).',
+    'إِذَا (idhā) = "when / whenever" — usually refers to a future or expected event (e.g., on the Day of Judgment).',
   '<i*|T':
-    'إِذْ (idh) = "when" (literally "[remember] when") — refers to a **past** event.',
+    'إِذْ (idh) = "when" (literally "[remember] when") — refers to a past event.',
   'lam~aA|T':
     'لَمَّا (lammā) = "when" (past time, right after something happened). With a present verb it means "not yet".',
 
   // Conjunctions & discourse particles
   'qad|CERT':
-    'قَدْ (qad) = "indeed / certainly / already" before a **past** verb (emphasis). Before a **present** verb, it softens to "may / sometimes".',
+    'قَدْ (qad) = "indeed / certainly / already" before a past verb (emphasis). Before a present verb, it softens to "may / sometimes".',
   'vum~|CONJ':
     'ثُمَّ (thumma) = "then / afterward" — connects actions with a gap or pause in time (unlike فَ, which implies immediately).',
   '>aw|CONJ': 'أَوْ (aw) = "or".',
