@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "quran-translation-practice-v2",
+    "production": "quran-translation-practice-v2"
+  }
+}

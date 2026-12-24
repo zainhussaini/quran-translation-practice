@@ -174,3 +174,7 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Vite React web app build output and dependencies
+web/node_modules/
+web/dist/
