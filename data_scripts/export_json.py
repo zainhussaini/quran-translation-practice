@@ -98,8 +98,8 @@ TAG_LABELS = {
 
 TRANSLATION_EDITIONS = [
     ("sahih", "Sahih International", "en.sahih"),
-    ("pickthall", "Pickthall", "en.pickthall"),
-    ("yusufali", "Yusuf Ali", "en.yusufali"),
+    ("qarai", "Ali Quli Qarai (Literal)", "en.qarai"),
+    ("itani", "Talal Itani (Clear Qur'an)", "en.itani"),
 ]
 
 

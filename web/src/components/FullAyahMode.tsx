@@ -81,6 +81,16 @@ export function FullAyahMode({ surah, ayah, translations }: FullAyahModeProps) {
                   {ayah.w.map((w) => w.tr).join(' ')}
                 </p>
               )}
+              <div className="word-links" style={{ paddingTop: '6px' }}>
+                <a
+                  href={`https://quran.com/${surah}/${ayah.n}?translations=131`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ext-link"
+                >
+                  Read The Clear Quran (Mustafa Khattab) on Quran.com ↗
+                </a>
+              </div>
             </div>
           </div>
 
