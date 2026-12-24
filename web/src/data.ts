@@ -65,9 +65,11 @@ export function getEveryAyahAudioUrl(reciter: Reciter, surah: number, ayah: numb
 let indexCache: SurahsIndex | null = null;
 const surahCache = new Map<number, SurahData>();
 
+const DATA_VERSION = '2';
+
 export async function loadSurahsIndex(): Promise<SurahsIndex> {
   if (indexCache) return indexCache;
-  const res = await fetch('/data/surahs.json');
+  const res = await fetch(`/data/surahs.json?v=${DATA_VERSION}`);
   if (!res.ok) throw new Error('Failed to load surah index.');
   const data = (await res.json()) as SurahsIndex;
   indexCache = data;
@@ -77,7 +79,7 @@ export async function loadSurahsIndex(): Promise<SurahsIndex> {
 export async function loadSurahData(surahNumber: number): Promise<SurahData> {
   const cached = surahCache.get(surahNumber);
   if (cached) return cached;
-  const res = await fetch(`/data/surahs/${surahNumber}.json`);
+  const res = await fetch(`/data/surahs/${surahNumber}.json?v=${DATA_VERSION}`);
   if (!res.ok) throw new Error(`Failed to load Surah ${surahNumber}.`);
   const data = (await res.json()) as SurahData;
   surahCache.set(surahNumber, data);
