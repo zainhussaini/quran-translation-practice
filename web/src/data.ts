@@ -134,27 +134,71 @@ export function checkWordAnswer(input: string, reference: string): MatchStatus {
  */
 const WAQF_MARKS = /[ۖۗۚۘۙۛ]/;
 
-export function chunkWords(words: RawWordEntry[], maxChunkSize = 10): RawWordEntry[][] {
-  if (words.length <= maxChunkSize) return [words];
+export function chunkWords(
+  words: RawWordEntry[],
+  targetMax = 10,
+  hardMax = 14,
+  minChunk = 4,
+): RawWordEntry[][] {
+  const n = words.length;
+  if (n <= targetMax + 2) return [words];
 
   const chunks: RawWordEntry[][] = [];
-  let current: RawWordEntry[] = [];
+  let start = 0;
 
-  for (const word of words) {
-    current.push(word);
-    const hasPause = WAQF_MARKS.test(word.ar);
-    if ((hasPause && current.length >= 4) || current.length >= maxChunkSize) {
-      chunks.push(current);
-      current = [];
+  while (start < n) {
+    const remaining = n - start;
+    if (remaining <= targetMax + 2) {
+      chunks.push(words.slice(start));
+      break;
     }
-  }
-  if (current.length > 0) {
-    // Merge tiny trailing fragment into previous chunk if reasonable
-    if (current.length <= 2 && chunks.length > 0 && chunks[chunks.length - 1].length + current.length <= maxChunkSize + 2) {
-      chunks[chunks.length - 1].push(...current);
+
+    // Look for a waqf mark between start + minChunk - 1 and start + hardMax - 1
+    const upper = Math.min(start + hardMax, n - 1);
+    const candidates: number[] = [];
+    for (let i = start + minChunk - 1; i < upper; i++) {
+      if (WAQF_MARKS.test(words[i].ar)) {
+        candidates.push(i);
+      }
+    }
+
+    if (candidates.length > 0) {
+      // Prefer candidates that don't leave a tiny tail (< minChunk words)
+      const good = candidates.filter((i) => n - (i + 1) === 0 || n - (i + 1) >= minChunk);
+      const pool = good.length > 0 ? good : candidates;
+      // Pick the waqf mark closest to targetMax
+      const cut = pool.reduce((best, i) =>
+        Math.abs(i - start + 1 - targetMax) < Math.abs(best - start + 1 - targetMax)
+          ? i
+          : best,
+      );
+      chunks.push(words.slice(start, cut + 1));
+      start = cut + 1;
+    } else if (remaining <= hardMax * 2 - 4) {
+      // No waqf mark in range: split remaining words evenly
+      const mid = Math.ceil(remaining / 2);
+      chunks.push(words.slice(start, start + mid));
+      start += mid;
     } else {
-      chunks.push(current);
+      chunks.push(words.slice(start, start + targetMax));
+      start += targetMax;
     }
   }
+
+  // Eliminate tiny trailing chunks (<= 3 words) by merging or rebalancing
+  if (chunks.length > 1 && chunks[chunks.length - 1].length < minChunk) {
+    const last = chunks[chunks.length - 1];
+    const prev = chunks[chunks.length - 2];
+    if (prev.length + last.length <= hardMax + 1) {
+      chunks[chunks.length - 2] = [...prev, ...last];
+      chunks.pop();
+    } else {
+      const combined = [...prev, ...last];
+      const mid = Math.ceil(combined.length / 2);
+      chunks[chunks.length - 2] = combined.slice(0, mid);
+      chunks[chunks.length - 1] = combined.slice(mid);
+    }
+  }
+
   return chunks;
 }
