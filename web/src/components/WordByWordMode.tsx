@@ -9,14 +9,49 @@ interface WordByWordModeProps {
   chunkLongAyahs: boolean;
 }
 
+const FUNCTION_WORDS = new Set([
+  'the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'from', 'by', 'with',
+  'and', 'or', 'but', 'nor', 'as', 'is', 'are', 'was', 'were', 'be', 'been',
+  'not', 'no', 'if', 'so', 'then', 'that', 'this', 'its', 'it',
+]);
+
+function maskGloss(text: string): string {
+  const words = text.split(/\s+/).filter(Boolean);
+  // If every word is a short function word (e.g., "in the", "not"), mask the last word
+  const contentCount = words.filter((w) => {
+    const clean = w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').toLowerCase();
+    return clean.length > 0 && !FUNCTION_WORDS.has(clean);
+  }).length;
+
+  return words
+    .map((token, idx) => {
+      const m = token.match(/^([^A-Za-z]*)([A-Za-z]+(?:[-'][A-Za-z]+)*)([^A-Za-z]*)$/);
+      if (!m) return token;
+      const [, lead, core, trail] = m;
+      const lower = core.toLowerCase();
+      const shouldMask =
+        contentCount === 0
+          ? idx === words.length - 1
+          : !FUNCTION_WORDS.has(lower);
+      if (!shouldMask) return token;
+      if (core.length <= 1) return `${lead}${core}${trail}`;
+      const blankCount = Math.min(core.length - 1, 7);
+      return `${lead}${core[0]}${'_'.repeat(blankCount)}${trail}`;
+    })
+    .join(' ');
+}
+
 function getHintContent(word: RawWordEntry, level: number) {
   const parts: Array<{ label: string; value: string; isArabic?: boolean }> = [];
   if (level >= 1) {
-    const grammarBits = [word.pos, word.form, word.tense].filter(Boolean);
-    if (grammarBits.length > 0) {
-      parts.push({ label: 'Grammar', value: grammarBits.join(' · ') });
+    if (word.grammar) {
+      parts.push({ label: 'Grammar', value: word.grammar });
     } else {
-      parts.push({ label: 'Grammar', value: 'Particle / unanalyzed form' });
+      const grammarBits = [word.pos, word.form, word.tense].filter(Boolean);
+      parts.push({
+        label: 'Grammar',
+        value: grammarBits.length > 0 ? grammarBits.join(' · ') : 'Particle / unanalyzed form',
+      });
     }
   }
   if (level >= 2) {
@@ -31,9 +66,7 @@ function getHintContent(word: RawWordEntry, level: number) {
     }
   }
   if (level >= 3) {
-    const firstWord = word.tr.replace(/^\(/, '').trim();
-    const preview = firstWord ? `${firstWord.slice(0, 2)}…` : '—';
-    parts.push({ label: 'Starts with', value: preview });
+    parts.push({ label: 'Pattern', value: maskGloss(word.tr) });
   }
   return parts;
 }

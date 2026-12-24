@@ -107,20 +107,107 @@ def buckwalter_to_arabic(bw_root: str) -> str:
     return "".join(BUCKWALTER_TO_ARABIC.get(ch, ch) for ch in bw_root)
 
 
+PREFIX_LABELS = {
+    "Al+": "al- (the)",
+    "w:CONJ+": "wa- (and)",
+    "w:REM+": "wa- (and)",
+    "w:CIRC+": "wa- (while)",
+    "bi+": "bi- (by/with/in)",
+    "l:P+": "li- (to/for)",
+    "l:PRP+": "li- (so that)",
+    "l:EMPH+": "la- (certainly)",
+    "l:IMPV+": "li- (let)",
+    "f:REM+": "fa- (so/then)",
+    "f:CONJ+": "fa- (and/then)",
+    "f:RSLT+": "fa- (then)",
+    "f:CAUS+": "fa- (for)",
+    "A:INTG+": "a- (?)",
+    "ka+": "ka- (like/as)",
+    "sa+": "sa- (will)",
+    "ya+": "yā (O)",
+}
+
+SUFFIX_LABELS = {
+    "PRON:3MS": "-hu (him/it)",
+    "PRON:3FS": "-hā (her/it)",
+    "PRON:3MD": "-humā (them two)",
+    "PRON:3FD": "-humā (them two)",
+    "PRON:3D": "-humā (them two)",
+    "PRON:3MP": "-hum (them)",
+    "PRON:3FP": "-hunna (them f.)",
+    "PRON:2MS": "-ka (you m.s.)",
+    "PRON:2FS": "-ki (you f.s.)",
+    "PRON:2MD": "-kumā (you two)",
+    "PRON:2D": "-kumā (you two)",
+    "PRON:2MP": "-kum (you pl.)",
+    "PRON:2FP": "-kunna (you f.pl.)",
+    "PRON:1S": "-ī (me/my)",
+    "PRON:1P": "-nā (us/our)",
+    "+n:EMPH": "-n (emphatic)",
+}
+
+PGN_LABELS = {
+    "1S": "1st sing.",
+    "1P": "1st pl.",
+    "2MS": "2nd masc. sing.",
+    "2FS": "2nd fem. sing.",
+    "2MD": "2nd dual",
+    "2FD": "2nd dual",
+    "2D": "2nd dual",
+    "2MP": "2nd masc. pl.",
+    "2FP": "2nd fem. pl.",
+    "3MS": "3rd masc. sing.",
+    "3FS": "3rd fem. sing.",
+    "3MD": "3rd masc. dual",
+    "3FD": "3rd fem. dual",
+    "3D": "3rd dual",
+    "3MP": "3rd masc. pl.",
+    "3FP": "3rd fem. pl.",
+    "MS": "masc. sing.",
+    "FS": "fem. sing.",
+    "MD": "masc. dual",
+    "FD": "fem. dual",
+    "MP": "masc. pl.",
+    "FP": "fem. pl.",
+    "M": "masc.",
+    "F": "fem.",
+    "S": "sing.",
+    "D": "dual",
+    "P": "pl.",
+}
+
+
 def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
-    """Extract Buckwalter root, Arabic root, part of speech, and verb form hints."""
+    """Extract Buckwalter root, Arabic root, POS, verb form, tense, and full grammar hint."""
     bw_root = None
     pos = None
     verb_form = None
     aspect = None
+    voice = None
+    pcpl = None
+    pgn = None
+    indef = False
+    prefixes: list[str] = []
+    suffixes: list[str] = []
 
     for _form, tag, features in tokens:
+        parts = features.split("|")
         if bw_root is None:
             m_root = re.search(r"ROOT:([^|]+)", features)
             if m_root:
                 bw_root = m_root.group(1)
 
-        if "STEM" in features:
+        if parts[0] == "PREFIX":
+            for p in parts[1:]:
+                label = PREFIX_LABELS.get(p)
+                if label and label not in prefixes:
+                    prefixes.append(label)
+        elif parts[0] == "SUFFIX":
+            for p in parts[1:]:
+                label = SUFFIX_LABELS.get(p)
+                if label and label not in suffixes:
+                    suffixes.append(label)
+        elif "STEM" in features:
             if pos is None:
                 pos = TAG_LABELS.get(tag, tag)
             m_form = re.search(r"\((\w+)\)", features)
@@ -128,15 +215,47 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
                 "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"
             }:
                 verb_form = f"Form {m_form.group(1)}"
-            if "PERF" in features:
+            if "PERF" in parts:
                 aspect = "past"
-            elif "IMPF" in features:
+            elif "IMPF" in parts:
                 aspect = "present/future"
-            elif "IMPV" in features:
+            elif "IMPV" in parts:
                 aspect = "imperative"
+            if "PASS" in parts:
+                voice = "passive"
+            if "PCPL" in parts:
+                pcpl = "participle"
+            if "INDEF" in parts:
+                indef = True
+            if pgn is None:
+                for p in parts[1:]:
+                    if p in PGN_LABELS:
+                        pgn = PGN_LABELS[p]
+                        break
 
     if pos is None and tokens:
         pos = TAG_LABELS.get(tokens[0][1], tokens[0][1])
+
+    # Build readable compact grammar hint for Hint 1
+    grammar_bits: list[str] = []
+    if pos:
+        grammar_bits.append(pos)
+    if verb_form:
+        grammar_bits.append(verb_form)
+    if pcpl:
+        grammar_bits.append(f"{voice} {pcpl}" if voice else f"active {pcpl}")
+    elif voice:
+        grammar_bits.append(voice)
+    if aspect and aspect != "imperative":
+        grammar_bits.append(aspect)
+    if pgn:
+        grammar_bits.append(pgn)
+    if indef:
+        grammar_bits.append("indefinite")
+    if prefixes:
+        grammar_bits.append(f"prefix: {', '.join(prefixes)}")
+    if suffixes:
+        grammar_bits.append(f"suffix: {', '.join(suffixes)}")
 
     hint = {}
     if bw_root:
@@ -148,6 +267,8 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
         hint["form"] = verb_form
     if aspect:
         hint["tense"] = aspect
+    if grammar_bits:
+        hint["grammar"] = " · ".join(grammar_bits)
     return hint
 
 

@@ -23,6 +23,7 @@ export interface RawWordEntry {
   pos?: string;
   form?: string;
   tense?: string;
+  grammar?: string;
 }
 
 export interface AyahEntry {
