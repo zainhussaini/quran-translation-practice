@@ -8,7 +8,7 @@ interface WordLinksProps {
 }
 
 export function WordLinks({ surah, ayah, word }: WordLinksProps) {
-  const { corpusWordUrl, corpusRootUrl, ejtaalUrl, arabicRoot, grammarGuide } = getWordLinks(
+  const { corpusWordUrl, corpusRootUrl, ejtaalUrl, arabicRoot } = getWordLinks(
     surah,
     ayah,
     word,
@@ -42,16 +42,6 @@ export function WordLinks({ surah, ayah, word }: WordLinksProps) {
           className="ext-link"
         >
           Arabic Almanac ({arabicRoot}) ↗
-        </a>
-      )}
-      {grammarGuide && (
-        <a
-          href={grammarGuide.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ext-link"
-        >
-          {grammarGuide.label} ↗
         </a>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { checkWordAnswer, chunkWords, formatRootLetters } from '../data';
+import { getRootlessNote } from '../rootlessNotes';
 import type { AyahEntry, RawWordEntry } from '../types';
 import { WordLinks } from './WordLinks';
 
@@ -272,6 +273,10 @@ export function WordByWordMode({
                 {isAnswerVisible && (
                   <div className="answer-panel">
                     <div className="answer-text">{word.tr}</div>
+                    {(() => {
+                      const note = getRootlessNote(word);
+                      return note ? <p className="rootless-note">{note}</p> : null;
+                    })()}
                     {showLinks && (
                       <WordLinks surah={surah} ayah={ayah.n} word={word} />
                     )}

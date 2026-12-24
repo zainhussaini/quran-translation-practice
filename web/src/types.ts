@@ -20,6 +20,8 @@ export interface RawWordEntry {
   tr: string;
   bw?: string;
   arRoot?: string;
+  lem?: string;
+  tag?: string;
   pos?: string;
   form?: string;
   tense?: string;

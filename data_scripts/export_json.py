@@ -181,6 +181,8 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
     """Extract Buckwalter root, Arabic root, POS, verb form, tense, and full grammar hint."""
     bw_root = None
     pos = None
+    stem_lem = None
+    stem_tag = None
     verb_form = None
     aspect = None
     voice = None
@@ -190,7 +192,7 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
     prefixes: list[str] = []
     suffixes: list[str] = []
 
-    for _form, tag, features in tokens:
+    for form, tag, features in tokens:
         parts = features.split("|")
         if bw_root is None:
             m_root = re.search(r"ROOT:([^|]+)", features)
@@ -210,6 +212,11 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
         elif "STEM" in features:
             if pos is None:
                 pos = TAG_LABELS.get(tag, tag)
+            if stem_tag is None:
+                stem_tag = tag
+            if stem_lem is None:
+                m_lem = re.search(r"LEM:([^|]+)", features)
+                stem_lem = m_lem.group(1) if m_lem else form
             m_form = re.search(r"\((\w+)\)", features)
             if m_form and m_form.group(1) in {
                 "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"
@@ -235,6 +242,10 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
 
     if pos is None and tokens:
         pos = TAG_LABELS.get(tokens[0][1], tokens[0][1])
+    if stem_tag is None and tokens:
+        stem_tag = tokens[0][1]
+    if stem_lem is None and tokens:
+        stem_lem = tokens[0][0]
 
     # Build readable compact grammar hint for Hint 1
     grammar_bits: list[str] = []
@@ -261,6 +272,11 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
     if bw_root:
         hint["bw"] = bw_root
         hint["arRoot"] = buckwalter_to_arabic(bw_root)
+    else:
+        if stem_lem:
+            hint["lem"] = stem_lem
+        if stem_tag:
+            hint["tag"] = stem_tag
     if pos:
         hint["pos"] = pos
     if verb_form:

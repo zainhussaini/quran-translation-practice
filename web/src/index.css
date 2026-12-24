@@ -637,6 +637,17 @@ body {
   color: var(--text-faint);
 }
 
+.rootless-note {
+  margin: 0;
+  padding: 8px 11px;
+  background: var(--surface-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 .word-links {
   display: flex;
   flex-wrap: wrap;
