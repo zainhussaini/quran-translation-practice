@@ -172,23 +172,19 @@ def fetch_translations() -> dict[str, dict[tuple[int, int], str]]:
     return result
 
 
-def fetch_uthmani_ayahs() -> dict[tuple[int, int], str]:
-    """Fetch Uthmani script ayah text from AlQuran Cloud for accurate UthmanicHafs rendering."""
-    url = "https://api.alquran.cloud/v1/quran/quran-uthmani"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "quran-translation-practice/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        mapping: dict[tuple[int, int], str] = {}
-        for surah in payload["data"]["surahs"]:
-            s_num = surah["number"]
-            for ayah in surah["ayahs"]:
-                mapping[(s_num, ayah["numberInSurah"])] = ayah["text"].strip()
-        print(f"Fetched Uthmani ayah text ({len(mapping)} ayahs)")
-        return mapping
-    except Exception as exc:
-        print(f"Falling back to information.db ayah text: {exc}")
+def load_kfgqpc_hafs_ayahs() -> dict[tuple[int, int], str]:
+    """Load official KFGQPC Hafs v18 ayah text paired with hafs.18.woff2 (UthmanicHafs1Ver18.woff2)."""
+    hafs_path = ROOT_DIR / "raw_data" / "hafsData_v18.json"
+    if not hafs_path.exists():
+        print(f"Warning: {hafs_path} not found; falling back to information.db ayah text")
         return {}
+    entries = json.loads(hafs_path.read_text(encoding="utf-8"))
+    mapping = {
+        (int(item["sora"]), int(item["aya_no"])): item["aya_text"].strip()
+        for item in entries
+    }
+    print(f"Loaded KFGQPC Hafs v18 ayah text ({len(mapping)} ayahs)")
+    return mapping
 
 
 def main():
@@ -227,10 +223,10 @@ def main():
 
     con.close()
 
-    # Fetch Uthmani script text (matches UthmanicHafs font / Quran.com) and English translations
-    uthmani_texts = fetch_uthmani_ayahs()
-    if uthmani_texts:
-        ayah_texts.update(uthmani_texts)
+    # Load official KFGQPC Hafs v18 text (exact match for hafs.18.woff2 / Quran.com)
+    hafs_texts = load_kfgqpc_hafs_ayahs()
+    if hafs_texts:
+        ayah_texts.update(hafs_texts)
 
     fetched_translations = fetch_translations()
     available_editions = [
