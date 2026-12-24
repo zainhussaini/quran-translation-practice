@@ -16,7 +16,70 @@ export function formatRootLetters(arabicRoot: string): string {
   return [...arabicRoot].join(' - ');
 }
 
-/** Two root links per word (Quranic Corpus + Arabic Almanac / Ejtaal) + Word Grammar */
+const GRAMMAR_GUIDE_BY_POS: Record<string, { label: string; url: string }> = {
+  Preposition: {
+    label: 'Prepositions Guide',
+    url: 'https://corpus.quran.com/documentation/prepositionphrase.jsp',
+  },
+  'Relative Pronoun': {
+    label: 'Relative Clauses Guide',
+    url: 'https://corpus.quran.com/documentation/subordinate.jsp',
+  },
+  Subordinating: {
+    label: 'Subordinate Clauses Guide',
+    url: 'https://corpus.quran.com/documentation/subordinate.jsp',
+  },
+  Pronoun: {
+    label: 'Pronouns Guide',
+    url: 'https://corpus.quran.com/documentation/tagset.jsp',
+  },
+  Demonstrative: {
+    label: 'Demonstratives Guide',
+    url: 'https://corpus.quran.com/documentation/tagset.jsp',
+  },
+  Negation: {
+    label: 'Negation & Moods Guide',
+    url: 'https://corpus.quran.com/documentation/mood.jsp',
+  },
+  Prohibition: {
+    label: 'Prohibition & Moods Guide',
+    url: 'https://corpus.quran.com/documentation/mood.jsp',
+  },
+  'Accusative Particle': {
+    label: 'Particle inna Guide',
+    url: 'https://corpus.quran.com/documentation/particleinna.jsp',
+  },
+  Conditional: {
+    label: 'Conditionals Guide',
+    url: 'https://corpus.quran.com/documentation/condition.jsp',
+  },
+  Conjunction: {
+    label: 'Conjunctions Guide',
+    url: 'https://corpus.quran.com/documentation/conjunction.jsp',
+  },
+  Restriction: {
+    label: 'Exceptives (illā) Guide',
+    url: 'https://corpus.quran.com/documentation/exceptive.jsp',
+  },
+  Exceptive: {
+    label: 'Exceptives (illā) Guide',
+    url: 'https://corpus.quran.com/documentation/exceptive.jsp',
+  },
+  Vocative: {
+    label: 'Particles Guide',
+    url: 'https://corpus.quran.com/documentation/tagset.jsp',
+  },
+  Interrogative: {
+    label: 'Particles Guide',
+    url: 'https://corpus.quran.com/documentation/tagset.jsp',
+  },
+  'Particle of Certainty': {
+    label: 'Grammar Guide',
+    url: 'https://corpus.quran.com/documentation/grammar.jsp',
+  },
+};
+
+/** Word Grammar link + two root links (or a curated grammar article for rootless words) */
 export function getWordLinks(surah: number, ayah: number, word: RawWordEntry) {
   const corpusWordUrl = `https://corpus.quran.com/wordmorphology.jsp?location=${surah}:${ayah}:${word.n}`;
   const corpusRootUrl = word.bw
@@ -26,12 +89,20 @@ export function getWordLinks(surah: number, ayah: number, word: RawWordEntry) {
   const ejtaalUrl = word.bw
     ? `https://ejtaal.net/aa/#bwq=${encodeURIComponent(word.bw)}`
     : null;
+  const grammarGuide =
+    !word.bw && word.pos && word.pos !== 'Initials' && word.pos !== 'Proper Noun'
+      ? (GRAMMAR_GUIDE_BY_POS[word.pos] ?? {
+          label: 'Grammar Guide',
+          url: 'https://corpus.quran.com/documentation/grammar.jsp',
+        })
+      : null;
 
   return {
     corpusWordUrl,
     corpusRootUrl,
     ejtaalUrl,
     arabicRoot,
+    grammarGuide,
   };
 }
 
