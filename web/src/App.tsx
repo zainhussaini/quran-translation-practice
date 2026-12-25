@@ -7,24 +7,96 @@ import { AudioMode } from './components/AudioMode';
 
 const DEFAULT_SURAH = 2;
 const DEFAULT_AYAH = 255;
+const PREFS_KEY = 'qtp_prefs';
+
+interface StoredPrefs {
+  surah: number;
+  ayah: number;
+  mode: PracticeMode;
+  theme: 'light' | 'dark';
+  arabicScale: number;
+}
+
+function getDefaultTheme(): 'light' | 'dark' {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+function loadStoredPrefs(): StoredPrefs {
+  const defaults: StoredPrefs = {
+    surah: DEFAULT_SURAH,
+    ayah: DEFAULT_AYAH,
+    mode: 'word',
+    theme: getDefaultTheme(),
+    arabicScale: 1,
+  };
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<StoredPrefs>;
+    const surah =
+      typeof parsed.surah === 'number' &&
+      Number.isInteger(parsed.surah) &&
+      parsed.surah >= 1 &&
+      parsed.surah <= 114
+        ? parsed.surah
+        : defaults.surah;
+    const ayah =
+      typeof parsed.ayah === 'number' &&
+      Number.isInteger(parsed.ayah) &&
+      parsed.ayah >= 1 &&
+      parsed.ayah <= 286
+        ? parsed.ayah
+        : defaults.ayah;
+    const mode: PracticeMode =
+      parsed.mode === 'word' || parsed.mode === 'ayah' || parsed.mode === 'audio'
+        ? parsed.mode
+        : defaults.mode;
+    const theme: 'light' | 'dark' =
+      parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : defaults.theme;
+    const arabicScale =
+      typeof parsed.arabicScale === 'number' && Number.isFinite(parsed.arabicScale)
+        ? Math.min(1.4, Math.max(0.85, +parsed.arabicScale.toFixed(2)))
+        : defaults.arabicScale;
+    return { surah, ayah, mode, theme, arabicScale };
+  } catch {
+    return defaults;
+  }
+}
 
 export default function App() {
+  const [initialPrefs] = useState(loadStoredPrefs);
   const [index, setIndex] = useState<SurahsIndex | null>(null);
-  const [surahNumber, setSurahNumber] = useState(DEFAULT_SURAH);
-  const [ayahNumber, setAyahNumber] = useState(DEFAULT_AYAH);
+  const [surahNumber, setSurahNumber] = useState(initialPrefs.surah);
+  const [ayahNumber, setAyahNumber] = useState(initialPrefs.ayah);
   const [surahData, setSurahData] = useState<SurahData | null>(null);
-  const [mode, setMode] = useState<PracticeMode>('word');
+  const [mode, setMode] = useState<PracticeMode>(initialPrefs.mode);
   const [showContext, setShowContext] = useState(false);
   const [chunkLongAyahs, setChunkLongAyahs] = useState(true);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
-  });
-  const [arabicScale, setArabicScale] = useState(1);
+  const [theme, setTheme] = useState<'light' | 'dark'>(initialPrefs.theme);
+  const [arabicScale, setArabicScale] = useState(initialPrefs.arabicScale);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      const prefs: StoredPrefs = {
+        surah: surahNumber,
+        ayah: ayahNumber,
+        mode,
+        theme,
+        arabicScale,
+      };
+      window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }, [surahNumber, ayahNumber, mode, theme, arabicScale]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -52,6 +124,7 @@ export default function App() {
       .then((data) => {
         if (!active) return;
         setSurahData(data);
+        setAyahNumber((prev) => (prev > data.ayahCount ? 1 : prev));
         setLoading(false);
       })
       .catch((err: Error) => {
