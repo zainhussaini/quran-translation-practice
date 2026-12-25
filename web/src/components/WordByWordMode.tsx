@@ -273,7 +273,12 @@ export function WordByWordMode({
                       return note ? <p className="rootless-note">{note}</p> : null;
                     })()}
                     {showLinks && (
-                      <WordLinks surah={surah} ayah={ayah.n} word={word} />
+                      <WordLinks
+                        surah={surah}
+                        ayah={ayah}
+                        word={word}
+                        userTranslation={userValue}
+                      />
                     )}
                   </div>
                 )}

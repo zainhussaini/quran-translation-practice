@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { buildAyahGeminiPrompt } from '../geminiPrompt';
 import type { AyahEntry, TranslationEdition } from '../types';
+import { AskGeminiButton } from './AskGeminiButton';
 import { ReferenceTranslations } from './ReferenceTranslations';
 import { WordLinks } from './WordLinks';
 
@@ -63,9 +65,22 @@ export function FullAyahMode({ surah, ayah, translations }: FullAyahModeProps) {
               <p className="user-draft-display">
                 {draft.trim() || '(No draft entered — compare the translations directly.)'}
               </p>
-              <div className="future-ai-note">
-                Planned feature: AI translation feedback grounded in this ayah’s morphology and roots will appear here.
-              </div>
+              {draft.trim() && (
+                <div className="word-links" style={{ marginTop: 'auto', paddingTop: '8px' }}>
+                  <AskGeminiButton
+                    label="Ask Gemini to review my draft ↗"
+                    title="Copy draft, reference translations, and word morphology to clipboard and open Gemini"
+                    getPrompt={() =>
+                      buildAyahGeminiPrompt({
+                        surah,
+                        ayah,
+                        translations,
+                        userDraft: draft,
+                      })
+                    }
+                  />
+                </div>
+              )}
             </div>
 
             <ReferenceTranslations
@@ -102,7 +117,7 @@ export function FullAyahMode({ surah, ayah, translations }: FullAyahModeProps) {
                     </div>
                     <div className="word-input-col">
                       <div className="answer-text">{word.tr}</div>
-                      <WordLinks surah={surah} ayah={ayah.n} word={word} />
+                      <WordLinks surah={surah} ayah={ayah} word={word} />
                     </div>
                   </div>
                 ))}

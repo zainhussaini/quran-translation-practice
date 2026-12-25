@@ -1,16 +1,19 @@
 import { getWordLinks } from '../data';
-import type { RawWordEntry } from '../types';
+import { buildWordGeminiPrompt } from '../geminiPrompt';
+import type { AyahEntry, RawWordEntry } from '../types';
+import { AskGeminiButton } from './AskGeminiButton';
 
 interface WordLinksProps {
   surah: number;
-  ayah: number;
+  ayah: AyahEntry;
   word: RawWordEntry;
+  userTranslation?: string;
 }
 
-export function WordLinks({ surah, ayah, word }: WordLinksProps) {
+export function WordLinks({ surah, ayah, word, userTranslation }: WordLinksProps) {
   const { corpusWordUrl, corpusRootUrl, ejtaalUrl, arabicRoot } = getWordLinks(
     surah,
-    ayah,
+    ayah.n,
     word,
   );
 
@@ -44,6 +47,18 @@ export function WordLinks({ surah, ayah, word }: WordLinksProps) {
           Arabic Almanac ({arabicRoot}) ↗
         </a>
       )}
+      <AskGeminiButton
+        label="Ask Gemini ↗"
+        title="Copy word & grammar prompt to clipboard and open Gemini"
+        getPrompt={() =>
+          buildWordGeminiPrompt({
+            surah,
+            ayah,
+            word,
+            userTranslation,
+          })
+        }
+      />
     </div>
   );
 }
