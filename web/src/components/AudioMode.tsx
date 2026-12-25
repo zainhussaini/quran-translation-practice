@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getEveryAyahAudioUrl, RECITERS } from '../data';
 import type { AyahEntry, TranslationEdition } from '../types';
+import { ReferenceTranslations } from './ReferenceTranslations';
 
 interface AudioModeProps {
   surah: number;
@@ -164,31 +165,11 @@ export function AudioMode({ surah, ayah, translations }: AudioModeProps) {
               {draft.trim() || '(No draft entered — compare the translations directly.)'}
             </p>
           </div>
-          <div className="comparison-card">
-            <h3>Reference Translations</h3>
-            {translations.length > 0 && ayah.t ? (
-              translations.map((ed) => (
-                <div className="translation-entry" key={ed.id}>
-                  <span className="translation-edition">{ed.label}</span>
-                  <p className="translation-body">{ayah.t?.[ed.id]}</p>
-                </div>
-              ))
-            ) : (
-              <p className="translation-body">
-                {ayah.w.map((w) => w.tr).join(' ')}
-              </p>
-            )}
-            <div className="word-links" style={{ paddingTop: '6px' }}>
-              <a
-                href={`https://quran.com/${surah}/${ayah.n}?translations=131`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ext-link"
-              >
-                Read The Clear Quran (Mustafa Khattab) on Quran.com ↗
-              </a>
-            </div>
-          </div>
+          <ReferenceTranslations
+            surah={surah}
+            ayah={ayah}
+            translations={translations}
+          />
         </div>
       )}
     </div>
