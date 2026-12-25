@@ -100,14 +100,16 @@ export function AudioMode({ surah, ayah, translations }: AudioModeProps) {
                 key={rate}
                 type="button"
                 className={`toggle-chip ${playbackRate === rate ? 'active' : ''}`}
+                aria-pressed={playbackRate === rate}
                 onClick={() => setPlaybackRate(rate)}
               >
-                {rate}×
+                {`${rate}×`}
               </button>
             ))}
             <button
               type="button"
               className={`toggle-chip ${loop ? 'active' : ''}`}
+              aria-pressed={loop}
               onClick={() => setLoop((v) => !v)}
             >
               Loop

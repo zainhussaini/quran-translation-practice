@@ -110,6 +110,7 @@ export default function App() {
               type="button"
               className="icon-button"
               onClick={() => setArabicScale((s) => Math.max(0.85, +(s - 0.1).toFixed(2)))}
+              disabled={arabicScale <= 0.85}
               title="Decrease Arabic font size"
               aria-label="Decrease Arabic font size"
             >
@@ -119,6 +120,7 @@ export default function App() {
               type="button"
               className="icon-button"
               onClick={() => setArabicScale((s) => Math.min(1.4, +(s + 0.1).toFixed(2)))}
+              disabled={arabicScale >= 1.4}
               title="Increase Arabic font size"
               aria-label="Increase Arabic font size"
             >

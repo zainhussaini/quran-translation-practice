@@ -254,13 +254,8 @@ export function WordByWordMode({
 
                 {hints.length > 0 && (
                   <div className="hint-box">
-                    {hints.map((h, i) => (
+                    {hints.map((h) => (
                       <span key={h.label}>
-                        {i > 0 && (
-                          <span aria-hidden="true" style={{ opacity: 0.45, marginRight: '10px' }}>
-                            ·
-                          </span>
-                        )}
                         <strong>{h.label}:</strong>{' '}
                         <span className={h.isArabic ? 'hint-root-ar' : undefined}>
                           {h.value}

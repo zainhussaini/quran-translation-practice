@@ -37,9 +37,11 @@
   --font-serif: Georgia, 'Times New Roman', serif;
   --font-arabic: 'UthmanicHafs', 'Traditional Arabic', serif;
   --arabic-scale: 1;
+  color-scheme: light;
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg: #111614;
   --surface: #19201d;
   --surface-subtle: #202925;
@@ -142,6 +144,15 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .brand h1 {
+    white-space: normal;
+    font-size: 1.08rem;
+    line-height: 1.2;
+  }
 }
 
 .icon-button {
@@ -162,10 +173,15 @@ body {
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.icon-button:hover {
+.icon-button:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--text);
   background: var(--surface-subtle);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* Main container */
@@ -218,8 +234,9 @@ body {
 
 @media (max-width: 480px) {
   .mode-tab {
-    font-size: 0.78rem;
-    padding: 8px 6px;
+    font-size: 0.76rem;
+    padding: 8px 4px;
+    white-space: nowrap;
   }
 }
 
@@ -412,6 +429,7 @@ body {
   padding: 3px 9px;
   border-radius: 999px;
   font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 .context-ayah {
@@ -606,7 +624,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 5px 14px;
 }
 
 .hint-root-ar {
@@ -733,6 +751,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  align-items: start;
 }
 
 @media (max-width: 720px) {
