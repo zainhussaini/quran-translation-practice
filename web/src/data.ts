@@ -65,7 +65,7 @@ export function getEveryAyahAudioUrl(reciter: Reciter, surah: number, ayah: numb
 let indexCache: SurahsIndex | null = null;
 const surahCache = new Map<number, SurahData>();
 
-const DATA_VERSION = '5';
+const DATA_VERSION = '6';
 
 export async function loadSurahsIndex(): Promise<SurahsIndex> {
   if (indexCache) return indexCache;

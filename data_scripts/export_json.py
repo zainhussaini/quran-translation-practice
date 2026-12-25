@@ -177,6 +177,25 @@ PGN_LABELS = {
 }
 
 
+def is_verb_subject_suffix(feat: str, form: str, stem_tag: str | None, pgn: str | None) -> bool:
+    """Return True when a SUFFIX|PRON:* token is a verb subject marker rather than an object/possessive pronoun."""
+    if feat in ("PRON:3MS", "PRON:3FS"):
+        return False
+    if feat.startswith("PRON:3"):
+        # Object/possessive 3rd-person pronouns always start with 'h' (-hu/-hā/-humā/-hum/-hunna)
+        return not form.startswith("h")
+    if feat.startswith("PRON:2"):
+        # Object/possessive 2nd-person pronouns always start with 'k' (-ka/-ki/-kumā/-kum/-kunna)
+        return not form.startswith("k")
+    if feat == "PRON:1S":
+        # -tu / -t~u is the 1st-person singular past subject suffix
+        return form in ("tu", "t~u")
+    if feat == "PRON:1P":
+        # On a 1st-person plural verb, -nā is the subject marker (unless a second suffix follows, handled by caller)
+        return stem_tag == "V" and pgn == "1st pl."
+    return False
+
+
 def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
     """Extract Buckwalter root, Arabic root, POS, verb form, tense, and full grammar hint."""
     bw_root = None
@@ -206,6 +225,8 @@ def parse_word_hint(tokens: list[tuple[str, str, str]]) -> dict:
                     prefixes.append(label)
         elif parts[0] == "SUFFIX":
             for p in parts[1:]:
+                if is_verb_subject_suffix(p, form, stem_tag, pgn):
+                    continue
                 label = SUFFIX_LABELS.get(p)
                 if label and label not in suffixes:
                     suffixes.append(label)
